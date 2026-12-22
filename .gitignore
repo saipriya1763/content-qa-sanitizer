@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+qa_studio.db
+uploads/*
+!uploads/.gitkeep
