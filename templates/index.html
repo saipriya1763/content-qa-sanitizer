@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<div class="row g-4"><div class="col-lg-7"><div class="card p-4 border-0 shadow-sm">
+<h4 class="fw-bold mb-3">Run Document QA &amp; Sanitization</h4>
+<form method="post" enctype="multipart/form-data">
+<div class="mb-3"><label class="form-label fw-semibold">Upload .docx, .pdf, .txt, or .md</label><input type="file" name="doc_file" class="form-control"></div>
+<div class="mb-3"><label class="form-label fw-semibold">Alt Text (for attached visuals)</label><input name="alt_text" class="form-control" placeholder="Describe chart/image for accessibility"></div>
+<div class="mb-3"><label class="form-label fw-semibold">Or Paste Draft Content</label><textarea name="raw_text" rows="7" class="form-control" placeholder="Paste copy with placeholders, outdated years, or links..."></textarea></div>
+<button class="btn btn-primary fw-semibold">Analyze &amp; Generate Fixes</button></form></div></div>
+<div class="col-lg-5"><div class="card p-4 border-0 shadow-sm"><h5 class="fw-bold mb-3">Recent QA Reports</h5>
+<ul class="list-group list-group-flush">{% for a in audits %}
+<li class="list-group-item d-flex justify-content-between align-items-center">
+<div><a href="/audit/{{a.id}}" class="fw-semibold text-decoration-none">#{{a.id}} {{a.filename}}</a><div class="small text-muted">{{a.source_type}} · {{a.review_status}}</div></div>
+<span class="badge bg-dark">{{a.qa_score}}%</span></li>{% else %}<li class="list-group-item text-muted">No audits yet. Try sample_data/sample_draft.txt.</li>{% endfor %}</ul></div></div></div>{% endblock %}
