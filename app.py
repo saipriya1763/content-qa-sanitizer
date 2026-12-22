@@ -6,6 +6,14 @@ from pypdf import PdfReader
 from docx import Document
 
 BASE = os.path.abspath(os.path.dirname(__file__))
+env_file = os.path.join(BASE, ".env")
+if os.path.exists(env_file):
+    with open(env_file, "r", encoding="utf-8") as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if _line and not _line.startswith("#") and "=" in _line:
+                _k, _v = _line.split("=", 1)
+                os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 DB_PATH = os.path.join(BASE, "qa_studio.db")
 UPLOAD_DIR = os.path.join(BASE, "uploads")
 ALLOWED = {"txt", "md", "pdf", "docx"}
@@ -166,3 +174,4 @@ def report_json(audit_id):
 if __name__ == "__main__":
     init_db()
     app.run(debug=True, port=5001)
+
