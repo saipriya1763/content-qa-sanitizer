@@ -4,3 +4,7 @@
 qa_studio.db
 uploads/*
 !uploads/.gitkeep
+
+.env
+
+.env
