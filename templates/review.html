@@ -1,16 +1,20 @@
 ﻿{% extends "base.html" %}{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-<h3 class="fw-bold mb-0">QA Report #{{row.id}} — {{row.filename}}</h3>
-<div class="d-flex gap-2"><a href="/audit/{{row.id}}/report.json" class="btn btn-outline-dark">Download JSON Report</a><a href="/" class="btn btn-outline-secondary">Back</a></div></div>
-<div class="row g-3 mb-4"><div class="col-md-4"><div class="card p-3 border-0 shadow-sm"><div class="small text-muted">QA Score</div><div class="fs-3 fw-bold">{{row.qa_score}}%</div></div></div>
-<div class="col-md-4"><div class="card p-3 border-0 shadow-sm"><div class="small text-muted">Avg Sentence Length</div><div class="fs-3 fw-bold">{{row.avg_sentence_len}} w</div></div></div>
-<div class="col-md-4"><div class="card p-3 border-0 shadow-sm"><div class="small text-muted">Review Status</div><div class="fs-5 fw-bold">{{row.review_status}}</div></div></div></div>
-<div class="card p-4 border-0 shadow-sm mb-4"><h5 class="fw-bold">Detected Issues &amp; Recommendations</h5>
-<table class="table table-sm mb-0"><thead><tr><th>Severity</th><th>Category</th><th>Issue</th><th>Recommended Fix</th></tr></thead><tbody>
-{% for f in findings %}<tr><td><span class="badge bg-secondary">{{f.severity}}</span></td><td>{{f.category}}</td><td>{{f.message}}</td><td>{{f.fix}}</td></tr>
-{% else %}<tr><td colspan="4" class="text-success">No issues detected.</td></tr>{% endfor %}</tbody></table></div>
-<form method="post" class="card p-4 border-0 shadow-sm"><div class="small text-muted mb-2">Remediation Engine: {{row.llm_mode}}</div>
-<div class="row g-3"><div class="col-md-6"><label class="form-label fw-semibold">Original Text</label><textarea class="form-control" rows="10" readonly>{{row.original_text}}</textarea></div>
-<div class="col-md-6"><label class="form-label fw-semibold">Suggested / Editable Sanitized Text</label><textarea name="approved_text" class="form-control" rows="10">{{row.approved_text or row.suggested_text}}</textarea></div></div>
-<div class="d-flex gap-2 mt-3"><button name="action" value="approve" class="btn btn-success fw-semibold">Approve &amp; Apply Corrections</button>
-<button name="action" value="reject" class="btn btn-outline-danger">Reject (Keep Original)</button></div></form>{% endblock %}
+<div class="panel-head" style="border:0;padding-top:0">
+<h1 class="panel-title" style="font-size:1.25rem">Audit #{{row.id}} — {{row.filename}}</h1>
+<div style="display:flex;gap:8px"><a class="btn-ghost" href="/audit/{{row.id}}/report.json">Export JSON</a><a class="btn-ghost" href="/">New Check</a></div></div>
+<div class="kpis">
+<div class="kpi"><div class="kpi-label">QA Score</div><div class="kpi-val">{{row.qa_score}}%</div></div>
+<div class="kpi"><div class="kpi-label">Avg Sentence</div><div class="kpi-val">{{row.avg_sentence_len}} w</div></div>
+<div class="kpi"><div class="kpi-label">Status</div><div class="kpi-val" style="font-size:1.05rem">{{row.review_status}}</div></div></div>
+<section class="panel" style="margin-bottom:20px"><div class="panel-head"><h2 class="panel-title">Findings</h2><span class="panel-sub">{{ findings|length }} flagged</span></div>
+<table class="tbl"><thead><tr><th>Severity</th><th>Category</th><th>Finding</th><th>Remediation</th></tr></thead><tbody>
+{% for f in findings %}<tr><td><span class="pill {% if f.severity=='High' %}pill-high{% elif f.severity=='Medium' %}pill-med{% endif %}">{{f.severity}}</span></td>
+<td>{{f.category}}</td><td>{{f.message}}</td><td>{{f.fix}}</td></tr>
+{% else %}<tr><td colspan="4" class="panel-sub">No issues detected.</td></tr>{% endfor %}</tbody></table></section>
+<form id="reviewForm" method="post" class="panel"><div class="panel-head"><h2 class="panel-title">Editorial Approval</h2><span class="panel-sub">{{row.llm_mode}}</span></div>
+<div class="diff-grid"><div class="field"><label>Original</label><textarea class="control" rows="11" readonly>{{row.original_text}}</textarea></div>
+<div class="field"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+<label for="approvedText" style="margin:0">Sanitized Output</label><button id="copySanitized" type="button" class="btn-ghost" style="padding:3px 9px;font-size:.76rem">Copy Output</button></div>
+<textarea id="approvedText" name="approved_text" class="control" rows="11">{{row.approved_text or row.suggested_text}}</textarea></div></div>
+<div style="display:flex;gap:10px"><button class="btn-approve" name="action" value="approve" type="submit">Approve &amp; Save</button>
+<button class="btn-reject" name="action" value="reject" type="submit">Reject (Keep Original)</button></div></form>{% endblock %}
